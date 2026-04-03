@@ -1,8 +1,24 @@
 {
-  "wishlist": ["人体工程椅", "Mac Studio", "iPhone Fold", "后院重做", "Driveway"],
+  "wishlist": [
+    "chair",
+    "Mac Studio",
+    "iPhone Fold",
+    "backyard",
+    "Driveway"
+  ],
   "wishlist_done": [],
-  "stocks": ["AAPL", "NVDA", "AMD", "^IXIC", "^GSPC", "TSLA"],
-  "stock_names": {"^IXIC": "NASDAQ", "^GSPC": "S&P500"},
+  "stocks": [
+    "AAPL",
+    "NVDA",
+    "AMD",
+    "^IXIC",
+    "^GSPC",
+    "TSLA"
+  ],
+  "stock_names": {
+    "^IXIC": "NASDAQ",
+    "^GSPC": "S&P500"
+  },
   "refresh_minutes": 15,
   "weather_city": "Niagara Falls",
   "weather_lat": 43.09,

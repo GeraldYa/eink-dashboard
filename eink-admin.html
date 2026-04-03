@@ -4,34 +4,49 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>E-ink Dashboard</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%236e8efb'/><text x='50' y='66' text-anchor='middle' font-size='50' fill='white'>🖼</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root { --bg: #0c0c14; --card: #161625; --border: #252540; --text: #d4d4e8; --dim: #6c6c8a; --blue: #6e8efb; --green: #6ee7b7; --red: #fb7185; --orange: #fbbf24; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, 'Inter', 'PingFang SC', sans-serif; background: var(--bg); color: var(--text); }
+  body { font-family: 'Outfit', -apple-system, sans-serif; background: var(--bg); color: var(--text); }
 
-  .layout { display: grid; grid-template-columns: 1fr 420px; gap: 0; min-height: 100vh; }
+  .layout { display: grid; grid-template-columns: 1fr 420px; gap: 0; min-height: 100vh; animation: layoutIn 0.4s ease; }
+  @keyframes layoutIn { from { opacity: 0; } to { opacity: 1; } }
   @media (max-width: 1200px) { .layout { grid-template-columns: 1fr; } }
 
   /* Left: Preview */
   .preview-panel { padding: 24px; display: flex; flex-direction: column; }
   .preview-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-  .preview-header h1 { font-size: 20px; color: var(--blue); font-weight: 700; }
-  .preview-wrap { flex: 1; background: var(--card); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); }
-  .preview-wrap img { width: 100%; max-width: 1360px; border-radius: 8px; border: 2px solid #333; }
+  .preview-header h1 { font-size: 20px; color: var(--blue); font-weight: 700; text-shadow: 0 0 16px rgba(110,142,251,0.2); }
+  .preview-wrap { flex: 1; background: var(--card); border-radius: 16px; padding: 20px; display: flex; align-items: center; justify-content: center; border: 1px solid var(--border); position: relative; }
+  .preview-wrap img { width: 100%; max-width: 1360px; border-radius: 8px; border: 2px solid #333; animation: imgIn 0.5s ease; }
+  @keyframes imgIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
   .preview-bar { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
   .preview-time { color: var(--dim); font-size: 13px; margin-left: auto; }
 
   /* Right: Sidebar */
-  .sidebar { background: var(--card); border-left: 1px solid var(--border); overflow-y: auto; max-height: 100vh; }
-  .section { padding: 18px 20px; border-bottom: 1px solid var(--border); }
-  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; }
+  .sidebar { background: var(--card); border-left: 1px solid var(--border); overflow-y: auto; max-height: 100vh; box-shadow: -4px 0 20px rgba(0,0,0,0.2); }
+  .section { padding: 18px 20px; border-bottom: 1px solid var(--border); animation: sectionIn 0.35s ease both; }
+  .section:nth-child(1) { animation-delay: 0.05s; }
+  .section:nth-child(2) { animation-delay: 0.1s; }
+  .section:nth-child(3) { animation-delay: 0.15s; }
+  .section:nth-child(4) { animation-delay: 0.2s; }
+  .section:nth-child(5) { animation-delay: 0.25s; }
+  .section:nth-child(6) { animation-delay: 0.3s; }
+  .section:nth-child(7) { animation-delay: 0.35s; }
+  @keyframes sectionIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+  .section-title { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin-bottom: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .section-title::before { content: ''; width: 3px; height: 14px; border-radius: 2px; background: var(--blue); flex-shrink: 0; }
   .section-title .toggle { width: 36px; height: 20px; border-radius: 10px; background: #333; position: relative; cursor: pointer; transition: .2s; }
   .section-title .toggle.on { background: var(--blue); }
   .section-title .toggle::after { content: ''; position: absolute; width: 16px; height: 16px; border-radius: 50%; background: #fff; top: 2px; left: 2px; transition: .2s; }
   .section-title .toggle.on::after { left: 18px; }
 
   /* Buttons */
-  .btn { padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .15s; }
+  .btn { padding: 8px 18px; border: none; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600; transition: all .2s; font-family: inherit; }
+  .btn:hover { transform: translateY(-1px); }
   .btn:active { transform: scale(0.97); }
   .btn-blue { background: var(--blue); color: #fff; }
   .btn-green { background: var(--green); color: #0c0c14; }
@@ -60,12 +75,12 @@
   /* Slider */
   .slider-wrap { display: flex; align-items: center; gap: 12px; }
   .slider-wrap input[type=range] { flex: 1; accent-color: var(--blue); height: 6px; }
-  .slider-val { font-size: 22px; font-weight: 700; color: var(--blue); min-width: 40px; text-align: center; }
+  .slider-val { font-family: 'JetBrains Mono', monospace; font-size: 22px; font-weight: 700; color: var(--blue); min-width: 40px; text-align: center; }
   .slider-unit { color: var(--dim); font-size: 14px; }
 
   /* Usage bars */
   .usage-item { margin-bottom: 14px; }
-  .usage-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; }
+  .usage-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 4px; font-family: 'JetBrains Mono', monospace; }
   .usage-bar { height: 8px; background: var(--bg); border-radius: 4px; overflow: hidden; }
   .usage-fill { height: 100%; border-radius: 4px; transition: width .3s; }
   .fill-blue { background: var(--blue); }
@@ -81,8 +96,8 @@
   .thresh-row input { width: 80px; background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 7px 10px; border-radius: 6px; font-size: 14px; text-align: center; outline: none; }
 
   /* Toast */
-  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--green); color: #0c0c14; padding: 10px 24px; border-radius: 8px; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .3s; pointer-events: none; z-index: 99; }
-  .toast.show { opacity: 1; }
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(10px); background: var(--green); color: #0c0c14; padding: 10px 24px; border-radius: 10px; font-size: 14px; font-weight: 600; opacity: 0; transition: opacity .3s, transform .3s; pointer-events: none; z-index: 99; box-shadow: 0 4px 16px rgba(110,227,183,0.2); }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -92,8 +107,8 @@
     <div class="preview-header">
       <h1>E-ink Dashboard</h1>
       <div style="display:flex;gap:8px">
-        <button class="btn btn-ghost" onclick="refreshPreview()">刷新预览</button>
-        <button class="btn btn-green" onclick="pushToDevice()">推送到设备</button>
+        <button class="btn btn-ghost" onclick="refreshPreview()">Refresh</button>
+        <button class="btn btn-green" onclick="pushToDevice()">Push</button>
       </div>
     </div>
     <div class="preview-wrap">
@@ -111,17 +126,17 @@
       <div class="section-title">Wishlist <div class="toggle on" data-module="wishlist" onclick="toggleModule(this)"></div></div>
       <div id="wishlistItems"></div>
       <div class="add-row">
-        <input id="newWish" placeholder="添加..." onkeydown="if(event.key==='Enter')addWish()">
+        <input id="newWish" placeholder="Add..." onkeydown="if(event.key==='Enter')addWish()">
         <button class="btn btn-blue" onclick="addWish()">+</button>
       </div>
     </div>
 
     <!-- Stocks -->
     <div class="section">
-      <div class="section-title">股票 <div class="toggle on" data-module="stocks" onclick="toggleModule(this)"></div></div>
+      <div class="section-title">Stocks <div class="toggle on" data-module="stocks" onclick="toggleModule(this)"></div></div>
       <div id="stockItems"></div>
       <div class="add-row">
-        <input id="newStock" placeholder="代码 (如 MSFT)" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')addStock()">
+        <input id="newStock" placeholder="Symbol (e.g. MSFT)" style="text-transform:uppercase" onkeydown="if(event.key==='Enter')addStock()">
         <button class="btn btn-blue" onclick="addStock()">+</button>
       </div>
     </div>
@@ -129,45 +144,45 @@
     <!-- Claude Usage -->
     <div class="section">
       <div class="section-title">Claude Code <div class="toggle on" data-module="claude" onclick="toggleModule(this)"></div></div>
-      <div id="claudeUsage">加载中...</div>
+      <div id="claudeUsage">Loading...</div>
     </div>
 
     <!-- Refresh -->
     <div class="section">
-      <div class="section-title">刷新间隔</div>
+      <div class="section-title">Refresh Interval</div>
       <div class="slider-wrap">
         <input type="range" id="refreshSlider" min="1" max="60" value="15" oninput="updateSlider()">
         <span class="slider-val" id="sliderVal">15</span>
-        <span class="slider-unit">分钟</span>
+        <span class="slider-unit">min</span>
       </div>
     </div>
 
     <!-- Weather -->
     <div class="section">
-      <div class="section-title">天气位置 <div class="toggle on" data-module="weather" onclick="toggleModule(this)"></div></div>
+      <div class="section-title">Weather Location <div class="toggle on" data-module="weather" onclick="toggleModule(this)"></div></div>
       <div class="loc-row">
-        <input id="weatherCity" placeholder="城市名" value="Niagara Falls">
-        <button class="btn btn-ghost" onclick="saveWeather()">保存</button>
+        <input id="weatherCity" placeholder="City" value="Niagara Falls">
+        <button class="btn btn-ghost" onclick="saveWeather()">Save</button>
       </div>
     </div>
 
     <!-- Rendering -->
     <div class="section">
-      <div class="section-title">渲染设置</div>
+      <div class="section-title">Render Settings</div>
       <div class="thresh-row">
-        <span style="font-size:13px">黑白阈值</span>
+        <span style="font-size:13px">B&W Threshold</span>
         <input id="threshold" type="number" min="80" max="200" value="150">
-        <button class="btn btn-ghost" onclick="saveThreshold()">保存</button>
+        <button class="btn btn-ghost" onclick="saveThreshold()">Save</button>
       </div>
     </div>
 
     <!-- Modules -->
     <div class="section">
-      <div class="section-title">模块开关</div>
+      <div class="section-title">Modules</div>
       <div style="display:flex;flex-wrap:wrap;gap:8px">
-        <label class="btn btn-ghost" style="cursor:pointer"><input type="checkbox" data-mod="clock" checked onchange="saveModules()" style="margin-right:6px">时钟</label>
-        <label class="btn btn-ghost" style="cursor:pointer"><input type="checkbox" data-mod="system" checked onchange="saveModules()" style="margin-right:6px">系统</label>
-        <label class="btn btn-ghost" style="cursor:pointer"><input type="checkbox" data-mod="news" checked onchange="saveModules()" style="margin-right:6px">新闻</label>
+        <label class="btn btn-ghost" style="cursor:pointer"><input type="checkbox" data-mod="clock" checked onchange="saveModules()" style="margin-right:6px">Clock</label>
+        <label class="btn btn-ghost" style="cursor:pointer"><input type="checkbox" data-mod="system" checked onchange="saveModules()" style="margin-right:6px">System</label>
+        <label class="btn btn-ghost" style="cursor:pointer"><input type="checkbox" data-mod="news" checked onchange="saveModules()" style="margin-right:6px">News</label>
       </div>
     </div>
   </div>
@@ -220,7 +235,7 @@ function renderStocks() {
     const name = (C.stock_names||{})[sym] || '';
     return `<div class="item-row">
       <input type="text" value="${sym}" style="width:90px;flex:none;text-transform:uppercase" onchange="C.stocks[${i}]=this.value.toUpperCase();save()">
-      <input type="text" value="${name}" placeholder="显示名" onchange="if(!C.stock_names)C.stock_names={};C.stock_names[C.stocks[${i}]]=this.value;save()">
+      <input type="text" value="${name}" placeholder="Display name" onchange="if(!C.stock_names)C.stock_names={};C.stock_names[C.stocks[${i}]]=this.value;save()">
       <div class="move-btns">
         <button onclick="moveStock(${i},-1)">▲</button>
         <button onclick="moveStock(${i},1)">▼</button>
@@ -271,7 +286,7 @@ function saveThreshold() { C.threshold = parseInt(document.getElementById('thres
 async function save() {
   C.refresh_minutes = parseInt(document.getElementById('refreshSlider').value);
   await fetch('/api/eink-config', { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(C) });
-  toast('已保存');
+  toast('Saved');
   setTimeout(refreshPreview, 500);
 }
 
@@ -282,29 +297,29 @@ function refreshPreview() {
 
 async function pushToDevice() {
   await fetch('/api/eink-force-refresh', { method: 'POST' });
-  toast('已推送，设备下次唤醒时更新');
+  toast('Pushed, device will update on next wake');
   refreshPreview();
 }
 
 async function loadClaude() {
   try {
     const d = await (await fetch('/claude/status')).json();
-    if (!d.authed) { document.getElementById('claudeUsage').innerHTML = '<a href="/claude/auth" class="btn btn-blue">授权 Claude</a>'; return; }
+    if (!d.authed) { document.getElementById('claudeUsage').innerHTML = '<a href="/claude/auth" class="btn btn-blue">Authorize Claude</a>'; return; }
     const u = d.usage || {};
     const f = u.five_hour || {};
     const s = u.seven_day || {};
     document.getElementById('claudeUsage').innerHTML = `
       <div class="usage-item">
-        <div class="usage-label"><span>5 小时</span><span>${f.utilization||0}%</span></div>
+        <div class="usage-label"><span>5-Hour</span><span>${f.utilization||0}%</span></div>
         <div class="usage-bar"><div class="usage-fill fill-blue" style="width:${f.utilization||0}%"></div></div>
-        <div class="usage-sub">重置 ${f.resets_at ? new Date(f.resets_at).toLocaleTimeString() : '--'}</div>
+        <div class="usage-sub">Reset ${f.resets_at ? new Date(f.resets_at).toLocaleTimeString() : '--'}</div>
       </div>
       <div class="usage-item">
-        <div class="usage-label"><span>7 天</span><span>${s.utilization||0}%</span></div>
+        <div class="usage-label"><span>7-Day</span><span>${s.utilization||0}%</span></div>
         <div class="usage-bar"><div class="usage-fill fill-orange" style="width:${s.utilization||0}%"></div></div>
-        <div class="usage-sub">重置 ${s.resets_at ? new Date(s.resets_at).toLocaleDateString() : '--'}</div>
+        <div class="usage-sub">Reset ${s.resets_at ? new Date(s.resets_at).toLocaleDateString() : '--'}</div>
       </div>`;
-  } catch(e) { document.getElementById('claudeUsage').textContent = '加载失败'; }
+  } catch(e) { document.getElementById('claudeUsage').textContent = 'Load failed'; }
 }
 
 function toast(msg) {

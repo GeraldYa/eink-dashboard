@@ -53,7 +53,7 @@ function renderDashboard(data, claudeUsage) {
 
   const now = new Date();
   const timeStr = now.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'America/Toronto' });
-  const dateStr = now.toLocaleDateString('zh-CN', { year:'numeric', month:'long', day:'numeric', weekday:'long', timeZone:'America/Toronto' });
+  const dateStr = now.toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric', weekday:'short', timeZone:'America/Toronto' });
 
   const weather = data.weather || {};
   const stocks = data.stocks || [];
@@ -77,16 +77,21 @@ function renderDashboard(data, claudeUsage) {
   // Temperature + description
   ctx.font = `bold 80px ${B}`;
   ctx.fillText(`${weather.temp ?? '--'}°`, 18, 164);
-  ctx.font = `bold 28px ${B}`;
-  const desc = weather.description_zh || weather.description || '--';
-  ctx.fillText(desc, 210, 188);
+  ctx.font = `bold 24px ${B}`;
+  const desc = weather.description || weather.description_zh || '--';
+  const descX = 210;
+  const descMaxW = C1W - descX - 10;
+  if (ctx.measureText(desc).width > descMaxW) {
+    ctx.font = `bold 20px ${B}`;
+  }
+  ctx.fillText(desc, descX, 192);
 
   // Weather details
   ctx.fillRect(18, 268, C1W - 36, 2);
   ctx.font = `bold 22px ${B}`;
-  ctx.fillText(`体感 ${weather.feels_like ?? '--'}°`, 18, 284);
-  ctx.fillText(`风速 ${weather.wind ?? '--'}km/h`, 180, 284);
-  ctx.fillText(`湿度 ${weather.humidity ?? '--'}%`, 18, 318);
+  ctx.fillText(`Feels ${weather.feels_like ?? '--'}°`, 18, 284);
+  ctx.fillText(`Wind ${weather.wind ?? '--'}km/h`, 180, 284);
+  ctx.fillText(`Hum ${weather.humidity ?? '--'}%`, 18, 318);
   ctx.fillText(`H ${weather.high ?? '--'}° L ${weather.low ?? '--'}°`, 180, 318);
 
   // System
@@ -105,7 +110,7 @@ function renderDashboard(data, claudeUsage) {
   let cfgRefresh = 5;
   try { cfgRefresh = JSON.parse(fs.readFileSync(path.join(__dirname, 'eink-config.json'), 'utf-8')).refresh_minutes || 5; } catch(e) {}
   ctx.font = `bold 18px ${B}`;
-  ctx.fillText(`刷新间隔 ${cfgRefresh} 分钟`, 18, 424);
+  ctx.fillText(`Refresh: ${cfgRefresh} min`, 18, 424);
 
   // ============ COL 2: Claude Code + Wishlist (340-680) ============
   const C2X = 350, C2W = 330;
@@ -129,12 +134,12 @@ function renderDashboard(data, claudeUsage) {
 
   // 5-hour usage
   ctx.font = `bold 22px ${B}`;
-  ctx.fillText(`5小时  ${fivePct}%`, C2X + 14, cy);
+  ctx.fillText(`5-Hour  ${fivePct}%`, C2X + 14, cy);
   if (fiveH.resets_at) {
     const reset = new Date(fiveH.resets_at);
     const resetStr = reset.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', hour12:false, timeZone:'America/Toronto' });
     ctx.textAlign = 'right';
-    ctx.fillText(`重置 ${resetStr}`, C2X + C2W - 14, cy);
+    ctx.fillText(`Reset ${resetStr}`, C2X + C2W - 14, cy);
     ctx.textAlign = 'left';
   }
   cy += 30;
@@ -145,12 +150,12 @@ function renderDashboard(data, claudeUsage) {
 
   // 7-day usage
   ctx.font = `bold 22px ${B}`;
-  ctx.fillText(`7天  ${sevenPct}%`, C2X + 14, cy);
+  ctx.fillText(`7-Day  ${sevenPct}%`, C2X + 14, cy);
   if (sevenD.resets_at) {
     const reset = new Date(sevenD.resets_at);
-    const resetStr = reset.toLocaleDateString('zh-CN', { month:'short', day:'numeric', timeZone:'America/Toronto' });
+    const resetStr = reset.toLocaleDateString('en-US', { month:'short', day:'numeric', timeZone:'America/Toronto' });
     ctx.textAlign = 'right';
-    ctx.fillText(`重置 ${resetStr}`, C2X + C2W - 14, cy);
+    ctx.fillText(`Reset ${resetStr}`, C2X + C2W - 14, cy);
     ctx.textAlign = 'left';
   }
   cy += 30;
@@ -162,7 +167,7 @@ function renderDashboard(data, claudeUsage) {
   // Session stats (same section as Claude Code)
   const localClaude = getClaudeStats();
   ctx.font = `bold 20px ${B}`;
-  ctx.fillText(`${localClaude.activeSessions} 活跃会话  |  ${localClaude.totalConvos} 历史对话`, C2X + 14, cy);
+  ctx.fillText(`${localClaude.activeSessions} Sessions  |  ${localClaude.totalConvos} Convos`, C2X + 14, cy);
 
   // Divider before wishlist
   cy += 38;
@@ -175,7 +180,7 @@ function renderDashboard(data, claudeUsage) {
 
   // Wishlist items
   // Load wishlist from config
-  let wishlist = ['人体工程椅', 'Mac Studio', 'iPhone Fold', '空气清新剂'];
+  let wishlist = ['Ergo Chair', 'Mac Studio', 'iPhone Fold', 'Driveway'];
   try {
     const cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'eink-config.json'), 'utf-8'));
     if (cfg.wishlist && cfg.wishlist.length) wishlist = cfg.wishlist;
@@ -251,16 +256,19 @@ function renderDashboard(data, claudeUsage) {
     // Title (smart wrap: CJK by char, English by word)
     ctx.fillStyle = '#000';
     ctx.font = `bold 22px ${B}`;
-    const title = n.title_zh || n.title || '';
+    const title = n.title || n.title_zh || '';
     const maxTW = C4W - 46;
     const maxLines = itemH > 80 ? 3 : 2;
-    // Split into tokens: each CJK char is a token, consecutive ASCII chars form a word token
+    // Split into tokens: CJK chars individually, English by word (split on space)
     const tokens = [];
     let word = '';
     for (const ch of title) {
       if (ch.charCodeAt(0) > 0x2E7F) { // CJK range
         if (word) { tokens.push(word); word = ''; }
         tokens.push(ch);
+      } else if (ch === ' ') {
+        if (word) { tokens.push(word); word = ''; }
+        tokens.push(' ');
       } else {
         word += ch;
       }
